@@ -41,6 +41,9 @@ ARG REQUIREMENTS=/tmp/requirements.txt
 
 COPY environment/requirements.txt ${REQUIREMENTS}
 
+RUN /opt/conda/bin/conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main && \
+    /opt/conda/bin/conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+
 # create conda environment and optionally install the requirements to it
 RUN /opt/conda/bin/conda create -n ${CONDA_ENV_NAME} python=${PYTHON_VERSION} -y
 ARG INSTALL_HEAVY_DEPENDENCIES=true
@@ -59,7 +62,9 @@ ENV PATH="/opt/conda/bin:${PATH}"
 
 # Install stuff for the grading server: mlebench and flask
 COPY . /mlebench
-RUN pip install flask && pip install -e /mlebench
+RUN /opt/conda/bin/conda create -n mleb python=3.11 -y
+RUN /opt/conda/bin/conda run -n mleb pip install flask && \
+    /opt/conda/bin/conda run -n mleb pip install -e /mlebench
 
 # Reset DEBIAN_FRONTEND
 ENV DEBIAN_FRONTEND=
